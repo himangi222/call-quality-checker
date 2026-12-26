@@ -19,7 +19,12 @@ main{max-width:1040px;margin:0 auto;padding:16px}
 .verdict{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.tag{border:1px solid var(--line);border-radius:20px;padding:3px 10px}.tag.no{border-color:var(--bad);color:var(--bad)}
 ul{margin:0;padding-left:18px}textarea,select{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:#fff}textarea{height:150px;margin-bottom:8px}
 .test{padding:14px;margin-bottom:10px}.row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.lines{white-space:pre-wrap;color:var(--mute);margin-top:6px}
-.err{color:var(--bad)}.rowwrap{display:flex;border-bottom:1px solid var(--line)}.rowwrap .item{border-bottom:0}.x{background:none;border:0;color:var(--mute);font-size:1.3rem;padding:0 12px;cursor:pointer}.filechip{display:inline-flex;align-items:center;background:var(--soft);border-radius:20px;padding:4px 4px 4px 14px}.q{margin-top:10px}.q b{display:block;font-size:.85rem;margin-bottom:4px}.q button{font:inherit;font-size:.85rem;background:#fff;border:1px solid var(--line);border-radius:20px;padding:5px 12px;margin:0 6px 6px 0;cursor:pointer}.q button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.9rem}td,th{border:1px solid var(--line);padding:6px 8px;text-align:left}td.y{color:var(--good)}td.n{color:var(--bad);background:#fdf0ee}#run{margin-top:4px}.help{background:#fff;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:12px 14px;margin-bottom:12px}.help summary{font-weight:700;cursor:pointer}.help ol{margin:8px 0 0;padding-left:20px}.tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.tags i{font-style:normal;font-size:.72rem;border:1px solid var(--line);border-radius:10px;padding:0 8px;color:var(--mute)}.tags i.no{color:var(--bad);border-color:var(--bad)}.tags i.ok{color:var(--good);border-color:var(--good)}.file{display:inline-block}[hidden]{display:none!important}
+.err{color:var(--bad)}.rowwrap{display:flex;border-bottom:1px solid var(--line)}.rowwrap .item{border-bottom:0}.x{background:none;border:0;color:var(--mute);font-size:1.3rem;padding:0 12px;cursor:pointer}.filechip{display:inline-flex;align-items:center;background:var(--soft);border-radius:20px;padding:4px 4px 4px 14px}.q{margin-top:14px;background:var(--rail);border-radius:10px;padding:12px}.q b{display:flex;align-items:center;gap:8px;margin-bottom:10px}.q b i{font-style:normal;font-size:.78rem;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}.opts.two{grid-template-columns:1fr 1fr;max-width:360px}
+.opts button{position:relative;font:600 .9rem system-ui;text-align:left;background:#fff;border:2px solid var(--line);border-radius:10px;padding:10px 28px 10px 12px;cursor:pointer;color:var(--ink)}.opts button small{display:block;font-weight:400;color:var(--mute);font-size:.76rem}
+.opts button:hover{border-color:var(--accent)}.opts button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}.opts button[aria-pressed=true]::after{content:"\2713";position:absolute;right:10px;top:9px;color:var(--accent);font-weight:700}
+.meter{height:8px;border-radius:4px;background:var(--rail);overflow:hidden;margin:6px 0 10px}.meter div{height:100%;background:var(--accent);width:0}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.9rem}td,th{border:1px solid var(--line);padding:6px 8px;text-align:left}td.y{color:var(--good)}td.n{color:var(--bad);background:#fdf0ee}#run{margin-top:4px}.help{background:#fff;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:12px 14px;margin-bottom:12px}.help summary{font-weight:700;cursor:pointer}.help ol{margin:8px 0 0;padding-left:20px}.tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.tags i{font-style:normal;font-size:.72rem;border:1px solid var(--line);border-radius:10px;padding:0 8px;color:var(--mute)}.tags i.no{color:var(--bad);border-color:var(--bad)}.tags i.ok{color:var(--good);border-color:var(--good)}.file{display:inline-block}[hidden]{display:none!important}
 @media(max-width:760px){.cols{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
 </style></head><body>
 <header><div class="wrap"><h1>Call Quality Checker</h1><p>Find the voice bot calls that need fixing, without listening to all of them.</p>
@@ -39,7 +44,7 @@ ul{margin:0;padding-left:18px}textarea,select{width:100%;font:inherit;padding:8p
  <div class="panel test"><h2>Upload many calls</h2><p>Use a CSV file (save it from Excel or Google Sheets) with two columns, <b>name</b> and <b>transcript</b>. One row is one call. Separate turns with a new line or the | symbol. Up to 50 calls; remove real names and phone numbers first.</p>
  <div class="bar"><label class="btn file">Upload CSV<input type="file" id="csv" accept=".csv,text/csv" hidden></label><button class="btn alt" id="tpl">Download a sample CSV</button><span id="chip"></span></div><p id="csvmsg" aria-live="polite"></p></div></section>
 <section id="test" hidden><div class="panel test"><h2>Can you trust the AI?</h2><p>Read these 5 short calls and answer 3 questions on each. Then see where the AI agrees with you and where it doesn't.</p></div><div id="set"></div>
- <div class="panel test"><p id="prog"></p><button class="btn" id="run">Compare with AI</button><div id="res" aria-live="polite"></div></div></section>
+ <div class="panel test"><p id="prog"></p><div class="meter"><div id="fill"></div></div><button class="btn" id="run">Compare with AI</button><div id="res" aria-live="polite"></div></div></section>
 </main><script>
 const INT=["order_tracking","return_refund","cod_confirmation","cart_recovery","product_question","complaint","other"];
 const $=id=>document.getElementById(id);
@@ -47,7 +52,7 @@ const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.te
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const nice=s=>s.replace(/_/g," "),wait=ms=>new Promise(r=>setTimeout(r,ms));
-let samples=[],extra=[],L=load("labels5")||{},R=load("results")||{},cur=0,fileName="";const PICK=[1,2,5,7,12];
+let samples=[],extra=[],L=load("labels5")||{},R={},cur=0,fileName="";const PICK=[1,2,5,7,12];
 const calls=()=>samples.concat(extra);
 async function check(text){
  const r=await fetch("/api/evaluate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({transcript:text})});
@@ -113,11 +118,13 @@ $("tpl").onclick=()=>{const q=v=>'"'+v.replace(/"/g,'""')+'"',a=el("a");
  a.href=URL.createObjectURL(new Blob(["name,transcript\n"+[["Wrong shade",EG],["Order status","Bot: Hi, how can I help?|Shopper: Where is my order?|Bot: It arrives tomorrow.|Shopper: Thanks."]].map(r=>r.map(q).join(",")).join("\n")],{type:"text/csv"}));a.download="sample-calls.csv";a.click()};
 const Q=[["intent","What did the shopper want?",INT],["resolved","Did they get it?",["yes","no"]],["handoff","Should a person step in?",["yes","no"]]];
 const answered=()=>PICK.filter(i=>Q.every(([k])=>L[i]?.[k])).length;
-function progress(){$("prog").textContent=answered()+" of "+PICK.length+" calls answered"}
+function progress(){$("prog").textContent=answered()+" of "+PICK.length+" calls answered";$("fill").style.width=100*answered()/PICK.length+"%"}
+const HINT={order_tracking:"Where is my order?",return_refund:"Send it back or get money",cod_confirmation:"Confirm a cash order",cart_recovery:"Finish an unpaid cart",product_question:"Ask about a product",complaint:"Something went wrong",other:"None of these"};
 function quiz(){$("set").replaceChildren(...PICK.map((i,n)=>{const c=samples[i],card=el("div",null,"panel test");card.append(el("strong","Call "+(n+1)));
   for(const line of c.text.split("\n")){const m=line.match(/^(Bot|Shopper): (.*)$/),p=el("div",null,"msg "+(m?m[1].toLowerCase():""));if(m)p.append(el("small",m[1]));p.append(m?m[2]:line);card.append(p)}
-  for(const [k,title,opts] of Q){const q=el("div",null,"q");q.append(el("b",title));for(const o of opts){const b=el("button",nice(o));b.setAttribute("aria-pressed",L[i]?.[k]===o);
-     b.onclick=()=>{(L[i]=L[i]||{})[k]=o;keep("labels5",L);q.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));progress();$("res").replaceChildren()};q.append(b)}card.append(q)}
+  Q.forEach(([k,title,opts],num)=>{const q=el("div",null,"q"),h=el("b"),grid=el("div",null,"opts"+(opts.length===2?" two":""));h.append(el("i",num+1),title);q.append(h,grid);
+   for(const o of opts){const s=nice(o).replace("cod","COD"),b=el("button",s[0].toUpperCase()+s.slice(1));if(HINT[o])b.append(el("small",HINT[o]));b.setAttribute("aria-pressed",L[i]?.[k]===o);
+     b.onclick=()=>{(L[i]=L[i]||{})[k]=o;keep("labels5",L);grid.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));progress();$("res").replaceChildren()};grid.append(b)}card.append(q)});
   return card}));progress()}
 $("run").onclick=async()=>{const res=$("res");if(answered()<PICK.length){res.textContent="Answer all 3 questions on all 5 calls first.";return}
  $("run").disabled=true;res.textContent="Asking the AI...";
