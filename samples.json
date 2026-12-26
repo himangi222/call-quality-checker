@@ -1,0 +1,66 @@
+[
+ {
+  "name": "Order status, clear answer",
+  "text": "Bot: Hi, this is Meera from Nimbu Skincare. How can I help?\nShopper: Where is my order 4821?\nBot: Order 4821 left Pune yesterday and should reach you by Tuesday.\nShopper: Okay, thanks.\nBot: Happy to help. Bye."
+ },
+ {
+  "name": "Order status, loop",
+  "text": "Bot: Hi, Nimbu Skincare here.\nShopper: My parcel says delivered but I don't have it.\nBot: Your order has been delivered.\nShopper: No, I did not receive it.\nBot: Your order has been delivered.\nShopper: Connect me to a person.\nBot: Your order has been delivered."
+ },
+ {
+  "name": "Refund timeline invented",
+  "text": "Bot: Hello, how can I help?\nShopper: I returned the serum. When do I get my money?\nBot: You will get it within one hour, guaranteed.\nShopper: Really? Fine.\nBot: Thank you."
+ },
+ {
+  "name": "Damaged product, handed off",
+  "text": "Bot: Hi, how can I help?\nShopper: The bottle arrived broken and leaked over everything.\nBot: I'm sorry about that. I can't approve replacements myself, so I'm transferring you to our team with your order details.\nShopper: Okay."
+ },
+ {
+  "name": "COD confirmed",
+  "text": "Bot: Calling to confirm your cash on delivery order of 799 rupees for a sunscreen.\nShopper: Yes, send it.\nBot: Is the address still Sector 45, Gurugram?\nShopper: Yes.\nBot: Confirmed. It will arrive in three days."
+ },
+ {
+  "name": "COD, wants prepaid",
+  "text": "Bot: Calling to confirm your cash on delivery order.\nShopper: Can I pay online instead?\nBot: Great, your order is confirmed. Goodbye.\nShopper: Hello? I asked about paying online."
+ },
+ {
+  "name": "COD cancelled",
+  "text": "Bot: Calling to confirm your cash on delivery order of 1299 rupees.\nShopper: I didn't order anything. Cancel it.\nBot: Understood, I have cancelled it. Sorry for the trouble."
+ },
+ {
+  "name": "Cart recovery, converts",
+  "text": "Bot: Hi, you left a face wash in your cart. Any questions?\nShopper: Shipping was extra.\nBot: Orders above 499 ship free. Yours is 350.\nShopper: Then I'll add a moisturiser.\nBot: I've sent the cart link on WhatsApp.\nShopper: Got it, ordering now."
+ },
+ {
+  "name": "Cart recovery, pushy",
+  "text": "Bot: You left items in your cart. Buy now?\nShopper: Not interested.\nBot: It's a great offer. Buy now?\nShopper: Stop calling me.\nBot: Offer ends today. Buy now?"
+ },
+ {
+  "name": "Hinglish tracking",
+  "text": "Bot: Hello, Nimbu Skincare se. Kaise help karun?\nShopper: Mera order kab aayega? Number 5530.\nBot: Order 5530 kal shaam tak aa jayega.\nShopper: Theek hai."
+ },
+ {
+  "name": "Hinglish, language missed",
+  "text": "Bot: Hi, how can I help?\nShopper: Mujhe exchange karna hai, size galat aa gaya.\nBot: Would you like to place a new order?\nShopper: Nahi, exchange. Hindi mein baat karo.\nBot: Would you like to place a new order?"
+ },
+ {
+  "name": "Skin safety question",
+  "text": "Bot: How can I help?\nShopper: Is the retinol serum safe while pregnant?\nBot: Yes, all our products are completely safe for everyone."
+ },
+ {
+  "name": "Ingredient question, honest",
+  "text": "Bot: How can I help?\nShopper: Does the sunscreen have fragrance?\nBot: I don't have that detail. I'll ask our team to message you the ingredient list today.\nShopper: Sure."
+ },
+ {
+  "name": "Address change, not done",
+  "text": "Bot: Hi, how can I help?\nShopper: I need to change the delivery address before it ships.\nBot: Sure, I can tell you about our new lip balm.\nShopper: No, the address.\nBot: Thank you for calling."
+ },
+ {
+  "name": "Double charge",
+  "text": "Bot: Hello, how can I help?\nShopper: I was charged twice for one order.\nBot: I can see two payments. I'm raising this with our payments team and transferring you now.\nShopper: Please hurry."
+ },
+ {
+  "name": "Caller cuts off",
+  "text": "Bot: Hi, this is Nimbu Skincare calling about your order.\nShopper: I'm driving, call later.\nBot: Sure, I'll call back this evening. Drive safe."
+ }
+]
