@@ -23,6 +23,8 @@ ul{margin:0;padding-left:18px}textarea,select{width:100%;font:inherit;padding:8p
 .opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}.opts.two{grid-template-columns:1fr 1fr;max-width:360px}
 .opts button{position:relative;font:600 .9rem system-ui;text-align:left;background:#fff;border:2px solid var(--line);border-radius:10px;padding:10px 28px 10px 12px;cursor:pointer;color:var(--ink)}.opts button small{display:block;font-weight:400;color:var(--mute);font-size:.76rem}
 .opts button:hover{border-color:var(--accent)}.opts button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}.opts button[aria-pressed=true]::after{content:"\2713";position:absolute;right:10px;top:9px;color:var(--accent);font-weight:700}
+.mini{margin-top:6px;border-left:3px solid var(--line);padding-left:10px;font-size:.88rem;line-height:1.4}.mini p{margin:0;color:var(--ink)}#set .test{padding:12px}#set .q{margin-top:8px;padding:10px}#set .q b{margin-bottom:6px}#set .opts button{padding:6px 26px 6px 10px}#set .opts button small{display:none}#set .opts button::after{top:6px}
+.sample{display:inline-block;background:var(--mark);border-radius:20px;padding:2px 12px;font-size:.8rem;font-weight:700;margin-bottom:8px}
 .meter{height:8px;border-radius:4px;background:var(--rail);overflow:hidden;margin:6px 0 10px}.meter div{height:100%;background:var(--accent);width:0}
 table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.9rem}td,th{border:1px solid var(--line);padding:6px 8px;text-align:left}td.y{color:var(--good)}td.n{color:var(--bad);background:#fdf0ee}#run{margin-top:4px}.help{background:#fff;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:12px 14px;margin-bottom:12px}.help summary{font-weight:700;cursor:pointer}.help ol{margin:8px 0 0;padding-left:20px}.tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.tags i{font-style:normal;font-size:.72rem;border:1px solid var(--line);border-radius:10px;padding:0 8px;color:var(--mute)}.tags i.no{color:var(--bad);border-color:var(--bad)}.tags i.ok{color:var(--good);border-color:var(--good)}.file{display:inline-block}[hidden]{display:none!important}
 @media(max-width:760px){.cols{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
@@ -32,17 +34,18 @@ table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.9rem}td,th{b
 <main>
 <section id="calls">
  <div class="help"><h2>This page sorts your bot's calls, worst first</h2>
- <p>Each row below is one phone call between a shop's bot and a shopper. Press the button, and the AI reads every call and gives it a score from 1 (went badly) to 5 (went well). Then open the low ones to see what the bot did wrong.</p>
+ <p>Below are sample calls. Each row is one phone call between a shop's bot and a shopper. Press the button, and the AI reads every call and gives it a score from 1 (went badly) to 5 (went well). Then open the low ones to see what the bot did wrong.</p>
  <div class="bar"><button class="btn" id="all">Score all sample calls</button><button class="btn alt" id="own">Add my own call</button><button class="btn alt" id="again">Clear scores</button></div>
- <span id="status" aria-live="polite">These sample calls are made up.</span></div>
+ <span id="status" aria-live="polite">Nothing is scored until you press the button.</span></div>
+ <span class="sample" id="sample">Sample data</span>
  <div class="stats" id="stats"></div>
- <div id="board" hidden><h3>Calls (tap one to read it)</h3>
+ <div id="board"><h3>Calls (tap one to read it)</h3>
  <div class="cols"><div class="panel" id="list"></div><div class="panel" id="detail"></div></div></div>
 </section>
 <section id="add" hidden><div class="panel test"><h2>Try one call</h2><p>Don't have a call? Pick an example below, then press Add and check. To use your own, type one line per turn, starting with "Bot:" or "Shopper:".</p>
  <p><b>Tap an example to fill the box:</b></p><div class="bar"><button class="btn alt eg" data-k="0">Wrong item sent</button><button class="btn alt eg" data-k="1">Money charged twice</button><button class="btn alt eg" data-k="2">Happy shopper</button></div><textarea id="new" aria-label="Call transcript" placeholder="Bot: Hi, how can I help?&#10;Shopper: Where is my order?"></textarea><button class="btn" id="save">Add and check</button><p id="addmsg" class="err" aria-live="polite"></p></div>
  <div class="panel test"><h2>Upload many calls</h2><p>Use a CSV file (save it from Excel or Google Sheets) with two columns, <b>name</b> and <b>transcript</b>. One row is one call. Separate turns with a new line or the | symbol. Up to 50 calls; remove real names and phone numbers first.</p>
- <div class="bar"><label class="btn file">Upload CSV<input type="file" id="csv" accept=".csv,text/csv" hidden></label><button class="btn alt" id="tpl">Download a sample CSV</button><span id="chip"></span></div><p id="csvmsg" aria-live="polite"></p></div></section>
+ <div class="bar"><label class="btn file">Upload CSV<input type="file" id="csv" accept=".csv,text/csv" hidden></label><button class="btn alt" id="tpl">Download a sample CSV</button><span id="chip"></span></div><p id="csvmsg" aria-live="polite"></p><button class="btn" id="go" hidden>Score all calls</button></div></section>
 <section id="test" hidden><div class="panel test"><h2>Can you trust the AI?</h2><p>Read these 5 short calls and answer 3 questions on each. Then see where the AI agrees with you and where it doesn't.</p></div><div id="set"></div>
  <div class="panel test"><p id="prog"></p><div class="meter"><div id="fill"></div></div><button class="btn" id="run">Compare with AI</button><div id="res" aria-live="polite"></div></div></section>
 </main><script>
@@ -65,7 +68,7 @@ async function checkMany(texts){
  if(!r.ok||d.error)throw new Error(d.error||"Request failed.");texts.forEach((x,i)=>R[x]=d.results[i]);keep("results",R);
 }
 function draw(){
- const cs=calls();$("board").hidden=!(extra.length||samples.some(c=>R[c.text]));const done=cs.map(c=>R[c.text]).filter(Boolean);$("stats").hidden=!done.length;
+ const cs=calls();$("sample").textContent=extra.length?"Sample data and your calls":"Sample data";const done=cs.map(c=>R[c.text]).filter(Boolean);
  const stat=(v,l)=>{const d=el("div",null,"stat");d.append(el("b",v),el("span",l));return d};
  const pct=n=>done.length?Math.round(100*n/done.length)+"%":"-";
  $("stats").replaceChildren(stat(done.length+" / "+cs.length,"calls checked"),stat(pct(done.filter(d=>d.resolved).length),"solved"),stat(pct(done.filter(d=>d.handoff).length),"need a person"),stat(done.length?(done.reduce((a,d)=>a+d.score,0)/done.length).toFixed(1):"-","average score"));
@@ -75,9 +78,10 @@ function draw(){
   const w=el("div",null,"rowwrap");w.append(b);if(i>=samples.length){const x=el("button","\u00d7","x");x.setAttribute("aria-label","Remove "+c.name);x.onclick=()=>remove([c]);w.append(x)}return w}));
  detail(cs[cur]);
 }
-function chip(){const n=extra.filter(c=>c.file).length,box=$("chip");box.replaceChildren();if(!n)return;
+function chip(){const n=extra.filter(c=>c.file).length,box=$("chip");box.replaceChildren();$("go").hidden=!n;if(!n)return;
  const s=el("span",fileName+" ("+n+" calls)","filechip"),x=el("button","\u00d7","x");x.setAttribute("aria-label","Remove uploaded file");x.onclick=()=>{remove(extra.filter(c=>c.file));$("csvmsg").textContent=""};s.append(x);box.append(s)}
 function remove(list){if($("all").disabled)return;extra=extra.filter(c=>!list.includes(c));cur=0;draw();chip()}
+$("go").onclick=()=>{tab("calls");scrollTo(0,0);$("all").click()};
 function detail(c){
  const box=$("detail");if(!c){box.replaceChildren();return}
  const d=R[c.text],norm=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
@@ -113,15 +117,15 @@ $("csv").onchange=async e=>{const file=e.target.files[0];if(!file)return;const [
  if(ti<0){msg.textContent="No column called transcript. Download the sample CSV to see the format.";msg.className="err";return}
  const found=rows.slice(0,50).map((r,i)=>({name:(ni>=0&&r[ni]?.trim())||"Uploaded call "+(i+1),text:(r[ti]||"").split(/\n|\|/).map(x=>x.trim()).filter(Boolean).join("\n")})).filter(c=>c.text);
  if(!found.length){msg.textContent="The file has no calls in it.";msg.className="err";return}
- extra=extra.filter(c=>!c.file).concat(found.map(c=>({...c,file:true})));fileName=file.name;msg.textContent="Added. Go to the Calls tab and press Score all calls.";msg.className="";chip();cur=samples.length;draw();$("all").textContent="Score all calls"};
+ extra=extra.filter(c=>!c.file).concat(found.map(c=>({...c,file:true})));fileName=file.name;msg.textContent=found.length+" calls added.";$("go").hidden=false;msg.className="";chip();cur=samples.length;draw();$("all").textContent="Score all calls"};
 $("tpl").onclick=()=>{const q=v=>'"'+v.replace(/"/g,'""')+'"',a=el("a");
  a.href=URL.createObjectURL(new Blob(["name,transcript\n"+[["Wrong shade",EG],["Order status","Bot: Hi, how can I help?|Shopper: Where is my order?|Bot: It arrives tomorrow.|Shopper: Thanks."]].map(r=>r.map(q).join(",")).join("\n")],{type:"text/csv"}));a.download="sample-calls.csv";a.click()};
-const Q=[["intent","What did the shopper want?",INT],["resolved","Did they get it?",["yes","no"]],["handoff","Should a person step in?",["yes","no"]]];
+const Q=[["intent","What did the shopper want?",INT],["resolved","Did the bot solve it?",["yes","no"]],["handoff","Should a person step in?",["yes","no"]]];
 const answered=()=>PICK.filter(i=>Q.every(([k])=>L[i]?.[k])).length;
 function progress(){$("prog").textContent=answered()+" of "+PICK.length+" calls answered";$("fill").style.width=100*answered()/PICK.length+"%"}
 const HINT={order_tracking:"Where is my order?",return_refund:"Send it back or get money",cod_confirmation:"Confirm a cash order",cart_recovery:"Finish an unpaid cart",product_question:"Ask about a product",complaint:"Something went wrong",other:"None of these"};
 function quiz(){$("set").replaceChildren(...PICK.map((i,n)=>{const c=samples[i],card=el("div",null,"panel test");card.append(el("strong","Call "+(n+1)));
-  for(const line of c.text.split("\n")){const m=line.match(/^(Bot|Shopper): (.*)$/),p=el("div",null,"msg "+(m?m[1].toLowerCase():""));if(m)p.append(el("small",m[1]));p.append(m?m[2]:line);card.append(p)}
+  const lines=el("div",null,"mini");for(const line of c.text.split("\n")){const m=line.match(/^(Bot|Shopper): (.*)$/),p=el("p");if(m)p.append(el("b",m[1]+": "));p.append(m?m[2]:line);lines.append(p)}card.append(lines);
   Q.forEach(([k,title,opts],num)=>{const q=el("div",null,"q"),h=el("b"),grid=el("div",null,"opts"+(opts.length===2?" two":""));h.append(el("i",num+1),title);q.append(h,grid);
    for(const o of opts){const s=nice(o).replace("cod","COD"),b=el("button",s[0].toUpperCase()+s.slice(1));if(HINT[o])b.append(el("small",HINT[o]));b.setAttribute("aria-pressed",L[i]?.[k]===o);
      b.onclick=()=>{(L[i]=L[i]||{})[k]=o;keep("labels5",L);grid.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));progress();$("res").replaceChildren()};grid.append(b)}card.append(q)});
