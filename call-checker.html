@@ -99,7 +99,7 @@ function detail(c){
 }
 const busy=()=>["smp","all","go"].some(id=>$(id).disabled);
 async function score(list){if(busy())return;const todo=list.filter(c=>!R[c.text]);["smp","all","go"].forEach(id=>$(id).disabled=true);
- try{for(let i=0;i<todo.length;i+=8){$("status").textContent="Scoring "+(i+1)+" to "+Math.min(i+8,todo.length)+" of "+todo.length+"...";await checkMany(todo.slice(i,i+8).map(c=>c.text));draw()}
+ try{for(let i=0;i<todo.length;i+=16){$("status").textContent="Scoring "+(i+1)+" to "+Math.min(i+16,todo.length)+" of "+todo.length+"...";await checkMany(todo.slice(i,i+16).map(c=>c.text));draw()}
   const cs=calls(),low=list.slice().sort((a,b)=>R[a.text].score-R[b.text].score)[0];if(low)cur=cs.indexOf(low);draw();$("status").textContent="Done. "+list.length+" calls scored, worst at the top."}
  catch(e){$("status").textContent=e.message+" Press again to continue."}["smp","all","go"].forEach(id=>$(id).disabled=false)}
 $("smp").onclick=()=>score(samples);$("all").onclick=()=>score(calls());
