@@ -36,7 +36,9 @@ table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.9rem}td,th{b
 <section id="calls">
  <div class="help"><h2>This page sorts your bot's calls, worst first</h2>
  <p>Below are sample calls. Each row is one phone call between a shop's bot and a shopper. Press the button, and the AI reads every call and gives it a score from 1 (went badly) to 5 (went well). Then open the low ones to see what the bot did wrong.</p>
- <div class="bar"><button class="btn" id="smp">Score sample calls</button><button class="btn alt" id="all">Score all calls</button><button class="btn alt" id="own" aria-expanded="false">+ Add your calls</button><button class="btn alt" id="again">Clear scores</button></div>
+ <div class="bar"><button class="btn" id="smp">Score sample calls</button><button class="btn alt" id="all">Score all calls</button><button class="btn alt" id="own" aria-expanded="false">+ Add your calls</button><button class="btn alt" id="again">Clear scores</button><button class="btn alt" id="dl">Download results (CSV)</button></div>
+ <p><b>Prototype:</b> it runs on a free AI plan, so scoring has a limited number of uses each day. Scores are not saved after you close the page, so download them to keep a copy.</p>
+ 
  <span id="status" aria-live="polite">Nothing is scored until you press a button.</span></div>
 <div id="adder" hidden><div class="panel test"><h2>One call</h2><p>Don't have a call? Pick an example below, then press Add and score this call. Only that call is scored. To use your own, type one line per turn, starting with "Bot:" or "Shopper:".</p>
  <p><b>Tap an example to fill the box:</b></p><div class="bar"><button class="btn alt eg" data-k="0">Wrong item sent</button><button class="btn alt eg" data-k="1">Money charged twice</button><button class="btn alt eg" data-k="2">Happy shopper</button></div><textarea id="new" aria-label="Call transcript" placeholder="Bot: Hi, how can I help?&#10;Shopper: Where is my order?"></textarea><button class="btn" id="save">Add and score this call</button><p id="addmsg" class="err" aria-live="polite"></p></div>
@@ -58,15 +60,16 @@ const keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const nice=s=>s.replace(/_/g," "),wait=ms=>new Promise(r=>setTimeout(r,ms));
 let samples=[],extra=[],L=load("labels5")||{},R={},T={},cur=0,fileName="";const PICK=[1,2,5,7,12];
 const calls=()=>samples.concat(extra);
+const why=e=>/quota|429|rate limit/i.test(e||"")?"Today's free limit is used up. This is a prototype with limited use; please try again tomorrow.":e||"Request failed.";
 async function check(text){
  const r=await fetch("/api/evaluate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({transcript:text})});
  const d=await r.json().catch(()=>({error:"Server not reachable."}));
- if(!r.ok||d.error)throw new Error(d.error||"Request failed.");R[text]=d;keep("results",R);return d;
+ if(!r.ok||d.error)throw new Error(why(d.error));R[text]=d;keep("results",R);return d;
 }
 async function checkMany(texts,into=R){
  const r=await fetch("/api/evaluate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({transcripts:texts})});
  const d=await r.json().catch(()=>({error:"Server not reachable."}));
- if(!r.ok||d.error)throw new Error(d.error||"Request failed.");texts.forEach((x,i)=>into[x]=d.results[i]);
+ if(!r.ok||d.error)throw new Error(why(d.error));texts.forEach((x,i)=>into[x]=d.results[i]);
 }
 function draw(){
  const cs=calls();$("sample").textContent=extra.length?"Sample data and your calls":"Sample data";const done=cs.map(c=>R[c.text]).filter(Boolean);
@@ -101,7 +104,11 @@ const busy=()=>["smp","all","go"].some(id=>$(id).disabled);
 async function score(list){if(busy())return;const todo=list.filter(c=>!R[c.text]);["smp","all","go"].forEach(id=>$(id).disabled=true);
  try{for(let i=0;i<todo.length;i+=16){$("status").textContent="Scoring "+(i+1)+" to "+Math.min(i+16,todo.length)+" of "+todo.length+"...";await checkMany(todo.slice(i,i+16).map(c=>c.text));draw()}
   const cs=calls(),low=list.slice().sort((a,b)=>R[a.text].score-R[b.text].score)[0];if(low)cur=cs.indexOf(low);draw();$("status").textContent="Done. "+list.length+" calls scored, worst at the top."}
- catch(e){$("status").textContent=e.message+" Press again to continue."}["smp","all","go"].forEach(id=>$(id).disabled=false)}
+ catch(e){$("status").textContent=e.message+(/tomorrow/.test(e.message)?"":" Press again to continue.")}["smp","all","go"].forEach(id=>$(id).disabled=false)}
+const cell=v=>{let x=String(v??"");if(/^[=+\-@]/.test(x))x="'"+x;return '"'+x.replace(/"/g,'""')+'"'};
+$("dl").onclick=()=>{const done=calls().filter(c=>R[c.text]).sort((a,b)=>R[a.text].score-R[b.text].score);if(!done.length){$("status").textContent="Score some calls first, then download.";return}
+ const rows=[["call","score","intent","solved","needs a person","bot errors","evidence","suggested fix","transcript"],...done.map(c=>{const r=R[c.text];return[c.name,r.score,r.intent,r.resolved?"yes":"no",r.handoff?"yes":"no",[].concat(r.bot_errors||[]).join("; "),r.evidence,r.fix,c.text]})];
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(x=>x.map(cell).join(",")).join("\r\n")],{type:"text/csv"}));a.download="call-results.csv";a.click();URL.revokeObjectURL(a.href);$("status").textContent="Downloaded "+done.length+" results."};
 $("smp").onclick=()=>score(samples);$("all").onclick=()=>score(calls());
 $("again").onclick=()=>{if(busy())return;R={};keep("results",R);cur=0;draw();$("res").replaceChildren();$("status").textContent="Scores cleared."};
 function tab(t){for(const s of ["calls","test"])$(s).hidden=s!==t;document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t))}
