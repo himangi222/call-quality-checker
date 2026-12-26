@@ -16,15 +16,17 @@ const SCHEMA = { type: "OBJECT", properties: {
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).json({ error: "Use POST" });
-  const transcript = String((req.body && req.body.transcript) || "").trim();
-  if (!transcript) return res.status(400).json({ error: "Paste a transcript first." });
-  if (transcript.length > 6000) return res.status(400).json({ error: "Keep the transcript under 6,000 characters." });
+  const many = Array.isArray(req.body && req.body.transcripts);
+  const list_ = (many ? req.body.transcripts : [req.body && req.body.transcript]).map(x => String(x || "").trim());
+  if (!list_.length || list_.some(x => !x)) return res.status(400).json({ error: "Paste a transcript first." });
+  if (list_.length > 8) return res.status(400).json({ error: "Send 8 calls or fewer at a time." });
+  if (list_.some(x => x.length > 6000)) return res.status(400).json({ error: "Keep each transcript under 6,000 characters." });
   if (!process.env.GEMINI_API_KEY) return res.status(500).json({ error: "GEMINI_API_KEY is not set in Vercel." });
-  const models = [process.env.GEMINI_MODEL, "gemini-3.6-flash", "gemini-3.5-flash-lite"].filter(Boolean);
+  const models = [process.env.GEMINI_MODEL, "gemini-3.5-flash-lite", "gemini-3.6-flash"].filter(Boolean);
   const body = JSON.stringify({
     systemInstruction: { parts: [{ text: PROMPT }] },
-    contents: [{ role: "user", parts: [{ text: transcript }] }],
-    generationConfig: { responseMimeType: "application/json", responseSchema: SCHEMA }
+    contents: [{ role: "user", parts: [{ text: "Audit each call on its own. Return one result per call, in the same order.\n\n" + list_.map((x, i) => `--- CALL ${i + 1} ---\n${x}`).join("\n\n") }] }],
+    generationConfig: { responseMimeType: "application/json", responseSchema: { type: "ARRAY", items: SCHEMA } }
   });
   try {
     let r, data, model;
@@ -40,9 +42,10 @@ module.exports = async (req, res) => {
     }
     if (!r.ok) return res.status(r.status).json({ error: (data.error && data.error.message) || "Model request failed." });
     const out = JSON.parse(data.candidates[0].content.parts.map(p => p.text || "").join(""));
+    if (!Array.isArray(out) || out.length !== list_.length) throw new Error("count");
     const norm = s => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-    out.evidence_found = !!norm(out.evidence) && norm(transcript).includes(norm(out.evidence));
-    return res.status(200).json(out);
+    out.forEach((o, i) => { o.evidence_found = !!norm(o.evidence) && norm(list_[i]).includes(norm(o.evidence)); });
+    return res.status(200).json(many ? { results: out } : out[0]);
   } catch (e) {
     return res.status(502).json({ error: "Could not read the model's reply. Try again." });
   }
