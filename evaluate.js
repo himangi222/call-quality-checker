@@ -20,18 +20,24 @@ module.exports = async (req, res) => {
   if (!transcript) return res.status(400).json({ error: "Paste a transcript first." });
   if (transcript.length > 6000) return res.status(400).json({ error: "Keep the transcript under 6,000 characters." });
   if (!process.env.GEMINI_API_KEY) return res.status(500).json({ error: "GEMINI_API_KEY is not set in Vercel." });
-  const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+  const models = [process.env.GEMINI_MODEL, "gemini-3.6-flash", "gemini-3.5-flash-lite"].filter(Boolean);
+  const body = JSON.stringify({
+    systemInstruction: { parts: [{ text: PROMPT }] },
+    contents: [{ role: "user", parts: [{ text: transcript }] }],
+    generationConfig: { responseMimeType: "application/json", responseSchema: SCHEMA }
+  });
   try {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: PROMPT }] },
-        contents: [{ role: "user", parts: [{ text: transcript }] }],
-        generationConfig: { responseMimeType: "application/json", responseSchema: SCHEMA }
-      })
-    });
-    const data = await r.json();
+    let r, data, model;
+    for (model of models) {
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
+        body
+      });
+      data = await r.json();
+      if (r.ok) break;
+      console.error(model, r.status, data.error && data.error.message);
+    }
     if (!r.ok) return res.status(r.status).json({ error: (data.error && data.error.message) || "Model request failed." });
     const out = JSON.parse(data.candidates[0].content.parts.map(p => p.text || "").join(""));
     const norm = s => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
