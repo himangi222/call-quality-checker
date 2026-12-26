@@ -19,7 +19,7 @@ module.exports = async (req, res) => {
   const many = Array.isArray(req.body && req.body.transcripts);
   const list_ = (many ? req.body.transcripts : [req.body && req.body.transcript]).map(x => String(x || "").trim());
   if (!list_.length || list_.some(x => !x)) return res.status(400).json({ error: "Paste a transcript first." });
-  if (list_.length > 8) return res.status(400).json({ error: "Send 8 calls or fewer at a time." });
+  if (list_.length > 16) return res.status(400).json({ error: "Send 16 calls or fewer at a time." });
   if (list_.some(x => x.length > 6000)) return res.status(400).json({ error: "Keep each transcript under 6,000 characters." });
   if (!process.env.GEMINI_API_KEY) return res.status(500).json({ error: "GEMINI_API_KEY is not set in Vercel." });
   const models = [process.env.GEMINI_MODEL, "gemini-3.5-flash-lite", "gemini-3.6-flash"].filter(Boolean);
